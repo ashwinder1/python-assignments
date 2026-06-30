@@ -1,0 +1,115 @@
+Structure of a Decorator With Arguments
+
+✅ Key Concept:
+Decorators with arguments need 3 nested functions:
+
+def decorator(argument):
+    def actual_decorator(func):
+        def wrapper(*args, **kwargs):
+            return func(*args, **kwargs)
+        return wrapper
+    return actual_decorator
+
+The general template you should remember is:
+
+def decorator(arg):
+
+    def actual_decorator(func):
+
+        def wrapper(*args, **kwargs):
+            # extra behavior
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    return actual_decorator
+
+Example: Repeat Function N Times
+
+    def repeat(n):
+
+        def decorator(func):
+
+            def wrapper(*args, **kwargs):
+                for _ in range(n):
+                    func(*args, **kwargs)
+
+            return wrapper
+
+        return decorator
+
+    @repeat(3)
+    def greet():
+        print("Hello")
+
+    greet()
+
+Execution flow:
+
+    repeat(3)
+    ↓
+    returns decorator
+    ↓
+    decorator(greet)
+    ↓
+    returns wrapper
+    ↓
+    wrapper()
+
+Visual Execution Flow
+
+When Python sees:
+
+    @repeat(3)
+    def greet():
+
+It becomes:
+
+    greet = repeat(3)(greet)
+
+So:
+
+    repeat(3) → returns decorator
+    decorator(greet) → returns wrapper
+    wrapper() → executes logic
+
+Mental Model (Important)
+
+A decorator with arguments is:
+
+    decorator(arguments)
+            ↓
+    returns decorator
+            ↓
+    decorator(function)
+            ↓
+    returns wrapper
+            ↓
+    wrapper(*args)
+
+
+
+Professional Improvement (Important)
+
+Good decorators also preserve the original function metadata using:
+
+from functools import wraps
+
+Example:
+
+from functools import wraps
+
+def log(message):
+
+    def log_internal(func):
+
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            print(message)
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    return log_internal
+
+reference: https://realpython.com/primer-on-python-decorators/#toc
